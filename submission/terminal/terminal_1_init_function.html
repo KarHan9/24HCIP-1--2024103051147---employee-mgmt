@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0b1220; font-family: Consolas, "Microsoft YaHei", monospace; }
+  .window { width: 1500px; min-height: 1250px; background: #0f172a; color: #dbeafe; }
+  .bar { display: flex; align-items: center; gap: 8px; padding: 14px 24px; background: #111c33; border-bottom: 1px solid #1e293b; }
+  .dot { width: 13px; height: 13px; border-radius: 50%; }
+  .red { background: #ef4444; } .yellow { background: #f59e0b; } .green { background: #10b981; }
+  .title { margin-left: 16px; color: #94a3b8; font-size: 16px; }
+  pre { margin: 0; padding: 26px 34px; font-size: 18px; line-height: 1.7; white-space: pre-wrap; word-break: break-all; }
+  .prompt { color: #38bdf8; } .ok { color: #34d399; } .dim { color: #94a3b8; } .warn { color: #fbbf24; }
+  .cmd { color: #f8fafc; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="window">
+  <div class="bar"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span><span class="title">终端运行记录 1/4 · 初始化与功能测试</span></div>
+  <pre><span class="prompt">PS C:\Users\99184\Documents\Trae-CN\temp_20261207_01&gt;</span> <span class="cmd">.venv\Scripts\python.exe -m src.scripts.init_db</span>
+<span class="dim">MySQL 初始化完成，库：employee_mgmt</span>
+<span class="dim">表：departments, employees, id_sequence, outbox_events, salary_history</span>
+<span class="dim">部门：[(1, '技术部'), (2, '人力资源部'), (3, '财务部'), (4, '市场部'), (5, '运营部')]</span>
+
+<span class="prompt">PS C:\Users\99184\Documents\Trae-CN\temp_20261207_01&gt;</span> <span class="cmd">.venv\Scripts\python.exe -m src.scripts.smoke_test</span>
+1. 新增成功：EMP100001，version=1
+2. 详情投影完成：source=mongodb，技能 2 项
+3. 调薪成功：15000 → 16800，version=2
+4. MongoDB 薪资与档案已更新：16800.0，v2
+5. 薪资流水可追溯：[(0.0, 15000.0), (15000.0, 16800.0)]
+6. 软删除完成：deleted=True，version=3
+7. 恢复在职完成：deleted=False，version=4
+8. 旧版本修改被拒绝：HTTP 409 数据已被他人修改（当前版本 4，提交版本 2），请刷新后重试
+<span class="ok">PASS：新增、详情、调薪留痕、软删除、恢复、乐观锁全部通过</span>
+<span class="dim">测试工号：EMP100001</span>
+
+<span class="prompt">PS C:\Users\99184\Documents\Trae-CN\temp_20261207_01&gt;</span> <span class="cmd">.venv\Scripts\python.exe -m src.scripts.concurrency_test</span>
+HTTP 状态码： [201, 201, 201, 201, 201, 201, 201, 201, 201, 201]
+工号： ['EMP100002', 'EMP100003', 'EMP100004', 'EMP100005', 'EMP100006', 'EMP100007', 'EMP100008', 'EMP100009', 'EMP100010', 'EMP100011']
+并发耗时：0.292s
+成功 10 个，不同工号 10 个
+已投影到 MongoDB：10/10
+<span class="ok">PASS：10 线程并发新增无重号</span>
+</pre>
+</div>
+</body>
+</html>

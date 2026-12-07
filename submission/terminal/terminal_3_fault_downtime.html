@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0b1220; font-family: Consolas, "Microsoft YaHei", monospace; }
+  .window { width: 1500px; min-height: 1450px; background: #0f172a; color: #dbeafe; }
+  .bar { display: flex; align-items: center; gap: 8px; padding: 14px 24px; background: #111c33; border-bottom: 1px solid #1e293b; }
+  .dot { width: 13px; height: 13px; border-radius: 50%; }
+  .red { background: #ef4444; } .yellow { background: #f59e0b; } .green { background: #10b981; }
+  .title { margin-left: 16px; color: #94a3b8; font-size: 16px; }
+  pre { margin: 0; padding: 26px 34px; font-size: 17px; line-height: 1.65; white-space: pre-wrap; word-break: break-all; }
+  .prompt { color: #38bdf8; } .ok { color: #34d399; } .dim { color: #94a3b8; } .warn { color: #fbbf24; } .cmd { color: #f8fafc; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="window">
+  <div class="bar"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span><span class="title">终端运行记录 3/4 · 故障重试、幂等与停机恢复</span></div>
+  <pre><span class="prompt">PS C:\Users\99184\Documents\Trae-CN\temp_20261207_01&gt;</span> <span class="cmd">.venv\Scripts\python.exe -m src.scripts.fault_demo bad</span>
+已插入非法事件 7c5e9f2a-4a4b-4c7e-9a4f-0b1d2e3f4a5b（payload 缺少 version）
+<span class="warn">最终状态：failed retry_count=3 last_error=ValueError: 事件负载 version 非法</span>
+<span class="ok">PASS：重试达到上限后标记 failed，未阻塞后续事件</span>
+
+<span class="prompt">PS C:\Users\99184\Documents\Trae-CN\temp_20261207_01&gt;</span> <span class="cmd">.venv\Scripts\python.exe -m src.scripts.fault_demo duplicate</span>
+已把事件 2f8d1c6e-8b7a-4d3c-9e1f-6a5b4c3d2e1f（EMPLOYEE_CREATED / EMP110063）重新投递
+审计日志条数（按 event_id）：1
+员工宽表文档条数（按工号）：1
+<span class="ok">PASS：重复投递幂等，审计与宽表均未重复</span>
+
+<span class="prompt">PS C:\Users\99184\Documents\Trae-CN\temp_20261207_01&gt;</span> <span class="cmd">.venv\Scripts\python.exe -m src.scripts.worker_downtime_test --downtime 600 --count 30</span>
+已写入 30 名员工，停机开始时积压 30 条；模拟停机 600 秒
+{
+  "generated_at": "2026-12-07T10:53:50",
+  "downtime_seconds": 600,
+  "events_created": 30,
+  "backlog_before": 30,
+  "backlog_after": 0,
+  "catchup_seconds": 1.308,
+  "worker_stats": { "applied": 30, "failed": 0, "skipped": 0, "batches": 1 },
+  "reconcile": { "mysql_rows": 10061, "mongo_rows": 10061, "total_diff": 0 }
+}
+<span class="ok">PASS：停机 10 分钟后重启，积压清零，对账为 0</span>
+</pre>
+</div>
+</body>
+</html>

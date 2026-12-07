@@ -1,0 +1,31 @@
+{
+  "generated_at": "2026-12-07T10:53:50",
+  "downtime_seconds": 600,
+  "events_created": 30,
+  "backlog_before": 30,
+  "backlog_after": 0,
+  "catchup_seconds": 1.308,
+  "worker_stats": {
+    "applied": 30,
+    "failed": 0,
+    "skipped": 0,
+    "batches": 1
+  },
+  "reconcile": {
+    "mysql_rows": 10061,
+    "mongo_rows": 10061,
+    "missing_in_mongo": 0,
+    "missing_in_mysql": 0,
+    "salary_diff": 0,
+    "status_diff": 0,
+    "dept_diff": 0,
+    "total_diff": 0
+  },
+  "sample_emp_no": [
+    "EMP110032",
+    "EMP110033",
+    "EMP110034",
+    "EMP110035",
+    "EMP110036"
+  ]
+}
