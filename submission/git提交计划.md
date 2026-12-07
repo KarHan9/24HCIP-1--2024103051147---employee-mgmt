@@ -13,7 +13,7 @@
 | 5 | `37d3e73` | 2026-12-07 11:35:28 | feat: 完成查询页面、部门报表、两库对账与审计页面 |
 | 6 | `12313e7` | 2026-12-07 11:35:42 | test: 补齐并发/性能/延迟/故障/停机测试与提交文档截图 |
 
-第 6 次提交完成时 `git status --short` 无输出，工作区干净。随后补充的 Git 历史截图与文档更新通过第 7 次提交归档（见 7.1），不影响“至少 6 次有意义提交”的要求。
+第 6 次提交完成时 `git status --short` 无输出，工作区干净。后续证据截图、远程仓库与文档更新均通过独立的 `docs:` 提交归档，不影响“至少 6 次有意义提交”的要求。
 
 ## 0. 初始化
 
@@ -75,19 +75,24 @@ git add submission/terminal/terminal_5_git_history.html submission/screenshots/1
 git commit -m "docs: 补充 Git 提交历史截图与执行记录"
 ```
 
-### 7.2 推送到 GitHub
+### 7.2 推送到 GitHub（已完成）
+
+实际远程仓库：`https://github.com/KarHan9/24HCIP-1--2024103051147---employee-mgmt`。由于仓库名只允许 ASCII 字符，中文班级与姓名写在 README 中。
 
 ```powershell
-git remote add origin https://github.com/你的账号/24大数据1班-学号-姓名-employee-mgmt.git
+git remote set-url origin https://github.com/KarHan9/24HCIP-1--2024103051147---employee-mgmt.git
 git push -u origin main
 ```
 
+首次推送已通过浏览器完成 GitHub 授权，后续推送复用凭据；本地与远程 `main` 已同步。
+
 ## 8. 截图
 
-1. 已在本地生成 `submission/screenshots/14_git_commit_history.png`，内容为真实 `git log` 与 `git status` 输出，包含 6 次提交的 hash、时间、作者与提交信息。
-2. 如需 Trae 源代码管理面板实机截图，可在 Trae 左侧“源代码管理”展开历史，截取 6 条提交记录，保存为 `submission/screenshots/14b_trae_source_control.png`。
-3. 打开 GitHub 仓库首页，截取仓库名、文件列表与提交次数，保存为 `submission/screenshots/15_github_repo.png`。
-4. 打开 Trae AI 对话面板，截取需求与测试轮次，保存为 `submission/screenshots/16_trae_ai_chat.png`。
+1. 已生成 `submission/screenshots/14_git_commit_history.png`，内容为真实 `git log` 与 `git status` 输出，包含 6 次业务提交的 hash、时间、作者与提交信息。
+2. 已生成 `submission/screenshots/14b_trae_source_control.png`：Trae IDE 模式左侧“源代码管理”→“图形”，展示提交历史。
+3. 已生成 `submission/screenshots/15_github_repo.png`：仓库首页包含仓库名、Public 标识、文件列表、提交次数与 README 预览。
+4. 仍需手动截取 Trae AI 对话面板中的需求与测试轮次，保存为 `submission/screenshots/16_trae_ai_chat.png`。
+5. 已生成 `17_mysql_tables.png` 与 `18_mongo_collections.png`，内容来自本机 MySQL/MongoDB 的真实表、集合、行数与索引查询。
 
 ## 9. 注意事项
 
