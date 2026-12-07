@@ -263,14 +263,14 @@ MongoDB 是派生库，数据可由 MySQL 重建。如果允许反向写，就�
 - 建议在 Trae 源代码管理面板完成 **不少于 6 次** 有意义的提交，提交信息使用 `feat:` / `fix:` / `docs:` / `refactor:` 前缀。
 - 仓库命名：`班级-学号-姓名-employee-mgmt`（示例：`24大数据1班-2024xxxxxx-张三-employee-mgmt`）。
 - 需要留存的过程证据：Trae 编辑与终端运行截图、源代码管理提交截图、GitHub 仓库页截图、AI 对话记录。
-- 本项目未自动执行 `git init/commit/push`，避免替用户产生提交历史；请按课程要求自行提交。
+- 已在本地仓库完成 6 次有意义的提交（作者 `Kar晗 <991841972@qq.com>`），提交完成后工作区干净；尚未配置远程仓库与 `git push`，推送与 GitHub 截图请自行完成。
 - 禁止提交 `.env`、真实口令、`venv`、日志与数据库导出文件，`.gitignore` 已覆盖。
 
 ## 11. 提交材料
 
 `submission/` 目录已生成提交所需的截图与文档：
 
-- `submission/提交截图说明.md`：12 张截图的清单、验收点对应关系、需手动补的 Trae/GitHub/AI 截图步骤。
+- `submission/提交截图说明.md`：13 张截图的清单、验收点对应关系、需手动补的 Trae/GitHub/AI 截图步骤。
 - `submission/实训报告-测试与截图.md`：可直接修改的实训报告草稿，含六部分正文与截图。
 - `submission/AI使用记录.md`：AI 对话与人工确认的文字记录。
 - `submission/git提交计划.md`：6 次有意义提交的分组与命令。
