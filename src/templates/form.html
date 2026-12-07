@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}{{ '新增员工' if mode == 'create' else '编辑员工' }} · 员工信息管理系统{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h2>{{ '新增员工' if mode == 'create' else '编辑员工 ' ~ emp_no }}</h2>
+    <p class="muted">主档字段写入 MySQL 权威库；技能/项目/证书随员工事件投影到 MongoDB 弹性档案。</p>
+  </div>
+</div>
+
+{% if error %}
+  <div class="alert error">{{ error }}</div>
+{% endif %}
+
+<form class="card form-card" method="post"
+      action="{{ url_for('employee_create') if mode == 'create' else url_for('employee_update', emp_no=emp_no) }}">
+  {% if version %}
+    <input type="hidden" name="version" value="{{ version }}">
+  {% endif %}
+
+  <div class="form-grid">
+    <div class="field">
+      <label for="name">姓名 <span class="required">*</span></label>
+      <input id="name" name="name" maxlength="64" required value="{{ form.get('name', '') }}" placeholder="例如：张伟">
+    </div>
+    <div class="field">
+      <label for="dept_id">部门 <span class="required">*</span></label>
+      <select id="dept_id" name="dept_id" required>
+        {% for dept in departments %}
+          <option value="{{ dept.id }}" {{ 'selected' if form.get('dept_id')|string == dept.id|string else '' }}>{{ dept.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="salary">薪资 <span class="required">*</span></label>
+      <input id="salary" name="salary" type="number" min="0" max="99999999.99" step="0.01"
+             required value="{{ form.get('salary', '') }}" placeholder="例如：12000.00">
+    </div>
+    <div class="field">
+      <label for="hire_date">入职时间 <span class="required">*</span></label>
+      <input id="hire_date" name="hire_date" type="date" required value="{{ form.get('hire_date', '') }}">
+    </div>
+    <div class="field">
+      <label for="operator">操作人</label>
+      <input id="operator" name="operator" maxlength="64" value="{{ form.get('operator', 'admin') }}" placeholder="admin">
+    </div>
+  </div>
+
+  <div class="section-title">
+    <h3>弹性档案</h3>
+    <p class="muted">每行一条；留空表示无记录。编辑时会整体覆盖对应列表。</p>
+  </div>
+  <div class="form-grid">
+    <div class="field">
+      <label for="skills">技能</label>
+      <textarea id="skills" name="skills" rows="4" placeholder="Python:熟练&#10;SQL:精通">{{ form.get('skills', '') }}</textarea>
+      <small class="muted">格式：技能名称:等级</small>
+    </div>
+    <div class="field">
+      <label for="projects">项目经历</label>
+      <textarea id="projects" name="projects" rows="4" placeholder="客户画像平台|数据分析|负责指标体系搭建">{{ form.get('projects', '') }}</textarea>
+      <small class="muted">格式：项目名称|角色|描述</small>
+    </div>
+    <div class="field">
+      <label for="certificates">证书</label>
+      <textarea id="certificates" name="certificates" rows="4" placeholder="PMP|PMI|2024-06">{{ form.get('certificates', '') }}</textarea>
+      <small class="muted">格式：证书名称|颁发机构|颁发日期</small>
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <button class="btn primary" type="submit">{{ '创建员工' if mode == 'create' else '保存修改' }}</button>
+    <a class="btn ghost" href="{{ url_for('employee_detail', emp_no=emp_no) if mode == 'edit' else url_for('employees_list') }}">取消</a>
+  </div>
+</form>
+{% endblock %}

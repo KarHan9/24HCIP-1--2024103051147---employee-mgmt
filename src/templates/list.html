@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}员工列表 · 员工信息管理系统{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h2>员工列表</h2>
+    <p class="muted">
+      共 {{ result.total }} 条 · 数据源：
+      {% if result.source == 'mongodb' %}
+        <span class="badge blue">MongoDB 派生库</span>
+      {% else %}
+        <span class="badge amber">MySQL 回源（投影暂不可用）</span>
+      {% endif %}
+    </p>
+  </div>
+  <a class="btn primary" href="{{ url_for('employee_new') }}">新增员工</a>
+</div>
+
+{% if result.stale %}
+  <div class="alert warning">MongoDB 派生库暂无匹配数据，本次列表已回源 MySQL。请检查 Outbox Worker 是否运行。</div>
+{% endif %}
+
+<form class="card filters" method="get" action="{{ url_for('employees_list') }}">
+  <div class="field">
+    <label for="dept_id">部门</label>
+    <select id="dept_id" name="dept_id">
+      <option value="">全部部门</option>
+      {% for dept in departments %}
+        <option value="{{ dept.id }}" {{ 'selected' if dept_id == dept.id else '' }}>{{ dept.name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="field">
+    <label for="hire_from">入职时间从</label>
+    <input id="hire_from" type="date" name="hire_from" value="{{ hire_from }}">
+  </div>
+  <div class="field">
+    <label for="hire_to">到</label>
+    <input id="hire_to" type="date" name="hire_to" value="{{ hire_to }}">
+  </div>
+  <div class="field">
+    <label for="sort">排序</label>
+    <select id="sort" name="sort">
+      <option value="emp_no" {{ 'selected' if sort_field == 'emp_no' else '' }}>工号</option>
+      <option value="hire_date" {{ 'selected' if sort_field == 'hire_date' else '' }}>入职时间</option>
+      <option value="salary" {{ 'selected' if sort_field == 'salary' else '' }}>薪资</option>
+      <option value="name" {{ 'selected' if sort_field == 'name' else '' }}>姓名</option>
+    </select>
+  </div>
+  <div class="field">
+    <label for="order">方向</label>
+    <select id="order" name="order">
+      <option value="asc" {{ 'selected' if order == 'asc' else '' }}>升序</option>
+      <option value="desc" {{ 'selected' if order == 'desc' else '' }}>降序</option>
+    </select>
+  </div>
+  <input type="hidden" name="size" value="{{ size }}">
+  <div class="filter-actions">
+    <button class="btn primary" type="submit">查询</button>
+    <a class="btn ghost" href="{{ url_for('employees_list') }}">重置</a>
+  </div>
+</form>
+
+<div class="card table-card">
+  <table>
+    <thead>
+      <tr>
+        <th>工号</th>
+        <th>姓名</th>
+        <th>部门</th>
+        <th class="right">薪资</th>
+        <th>入职时间</th>
+        <th>状态</th>
+        <th class="center">版本</th>
+        <th class="center">操作</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in result['items'] %}
+      <tr>
+        <td class="mono">{{ item.emp_no }}</td>
+        <td><a class="link" href="{{ url_for('employee_detail', emp_no=item.emp_no) }}">{{ item.name }}</a></td>
+        <td>{{ item.dept_name }}</td>
+        <td class="right mono">{{ item.salary|money }}</td>
+        <td>{{ item.hire_date }}</td>
+        <td>
+          {% if item.deleted %}
+            <span class="badge gray">已删除</span>
+          {% elif item.status == 'active' %}
+            <span class="badge green">在职</span>
+          {% else %}
+            <span class="badge gray">离职</span>
+          {% endif %}
+        </td>
+        <td class="center mono">{{ item.version }}</td>
+        <td class="center nowrap">
+          <a class="btn tiny" href="{{ url_for('employee_detail', emp_no=item.emp_no) }}">详情</a>
+          <a class="btn tiny ghost" href="{{ url_for('employee_edit', emp_no=item.emp_no) }}">编辑</a>
+        </td>
+      </tr>
+      {% else %}
+      <tr>
+        <td colspan="8" class="empty">暂无符合条件的员工</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="pagination">
+  <a class="btn tiny {{ 'disabled' if page <= 1 else '' }}"
+     href="{{ url_for('employees_list', dept_id=dept_id, hire_from=hire_from or None, hire_to=hire_to or None, sort=sort_field, order=order, size=size, page=page-1) if page > 1 else '#' }}">上一页</a>
+  <span>第 {{ page }} / {{ total_pages }} 页</span>
+  <a class="btn tiny {{ 'disabled' if page >= total_pages else '' }}"
+     href="{{ url_for('employees_list', dept_id=dept_id, hire_from=hire_from or None, hire_to=hire_to or None, sort=sort_field, order=order, size=size, page=page+1) if page < total_pages else '#' }}">下一页</a>
+  <span class="muted">每页 {{ size }} 条</span>
+</div>
+{% endblock %}

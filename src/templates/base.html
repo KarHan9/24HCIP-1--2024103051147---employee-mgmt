@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}员工信息管理系统{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">HR</span>
+    <div>
+      <h1>员工信息管理系统</h1>
+      <p>MySQL 权威库 · MongoDB 派生读库 · Outbox 最终一致</p>
+    </div>
+  </div>
+  <nav>
+    <a href="{{ url_for('employees_list') }}" class="{{ 'active' if active == 'employees' else '' }}">员工列表</a>
+    <a href="{{ url_for('employee_new') }}" class="{{ 'active' if active == 'new' else '' }}">新增员工</a>
+    <a href="{{ url_for('reports') }}" class="{{ 'active' if active == 'reports' else '' }}">部门报表</a>
+    <a href="{{ url_for('reconcile_page') }}" class="{{ 'active' if active == 'reconcile' else '' }}">两库对账</a>
+    <a href="{{ url_for('audit_page') }}" class="{{ 'active' if active == 'audit' else '' }}">审计日志</a>
+  </nav>
+</header>
+
+<main class="container">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flash-area">
+        {% for category, message in messages %}
+          <div class="alert {{ 'success' if category == 'success' else 'error' }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="footer">
+  <span>项目二 · 多语言持久化 + 权威库/派生库纵向分工 + Outbox 事件驱动最终一致</span>
+  <span>读侧：MongoDB　写侧：MySQL</span>
+</footer>
+</body>
+</html>

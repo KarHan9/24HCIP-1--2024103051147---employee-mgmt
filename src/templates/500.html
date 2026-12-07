@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}500 · 员工信息管理系统{% endblock %}
+{% block content %}
+<div class="card empty-state">
+  <h2>500</h2>
+  <p class="muted">{{ message }}</p>
+  <a class="btn primary" href="{{ url_for('employees_list') }}">返回员工列表</a>
+</div>
+{% endblock %}

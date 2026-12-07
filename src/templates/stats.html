@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}部门报表 · 员工信息管理系统{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h2>部门统计报表</h2>
+    <p class="muted">
+      数据源：<span class="badge blue">{{ '实时聚合管道' if live else 'MongoDB 物化结果' }}</span>
+      报表只读 MongoDB，不访问 MySQL 主档表。
+    </p>
+  </div>
+  <div class="actions">
+    <a class="btn {{ 'primary' if live else '' }}" href="{{ url_for('reports', live=1) }}">实时聚合</a>
+    <a class="btn {{ 'primary' if not live else '' }}" href="{{ url_for('reports') }}">物化结果（秒开）</a>
+  </div>
+</div>
+
+<div class="grid four">
+  <div class="card metric">
+    <span>稳态延迟样本</span>
+    <strong>{{ latency.count }}</strong>
+    <small class="muted">事件产生 → 投影完成（不含批量导入与停机演练）</small>
+  </div>
+  <div class="card metric">
+    <span>P50 延迟</span>
+    <strong>{{ latency.p50_ms }} ms</strong>
+    <small class="muted">验收目标 P95 ≤ 1000 ms</small>
+  </div>
+  <div class="card metric">
+    <span>P95 延迟</span>
+    <strong class="{{ 'danger-text' if latency.p95_ms > 1000 else 'ok-text' }}">{{ latency.p95_ms }} ms</strong>
+    <small class="muted">最近 {{ latency.count }} 条投影指标</small>
+  </div>
+  <div class="card metric">
+    <span>Outbox 积压</span>
+    <strong>{{ outbox.counts.get('pending', 0) + outbox.counts.get('processing', 0) }}</strong>
+    <small class="muted">
+      done {{ outbox.counts.get('done', 0) }} · failed {{ outbox.counts.get('failed', 0) }}
+    </small>
+  </div>
+</div>
+
+{% set items = stats['items'] %}
+{% set max_count = (items|map(attribute='headcount')|max) if items else 1 %}
+<div class="card table-card">
+  <table>
+    <thead>
+      <tr>
+        <th>部门</th>
+        <th class="right">在职人数</th>
+        <th class="right">平均薪资</th>
+        <th class="right">最高薪资</th>
+        <th class="right">最低薪资</th>
+        <th>刷新时间</th>
+        <th class="wide">人数分布</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in items %}
+      <tr>
+        <td><strong>{{ item.dept_name }}</strong></td>
+        <td class="right mono">{{ item.headcount }}</td>
+        <td class="right mono">￥{{ item.avg_salary|money }}</td>
+        <td class="right mono">￥{{ item.max_salary|money }}</td>
+        <td class="right mono">￥{{ item.min_salary|money }}</td>
+        <td class="muted small">{{ item.refreshed_at|dt }}</td>
+        <td>
+          <div class="bar"><span style="width: {{ (item.headcount / (max_count or 1) * 100)|round(1) }}%"></span></div>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" class="empty">暂无统计数据，请先运行 Worker 或生成演示数据</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if outbox.recent_not_done %}
+<section class="card">
+  <h3>未完成事件（最近 20 条）</h3>
+  <table>
+    <thead><tr><th>事件号</th><th>工号</th><th>类型</th><th class="center">重试</th><th>创建时间</th><th>错误</th></tr></thead>
+    <tbody>
+      {% for event in outbox.recent_not_done %}
+      <tr>
+        <td class="mono small">{{ event.event_id }}</td>
+        <td class="mono">{{ event.aggregate_id }}</td>
+        <td>{{ event.event_type }}</td>
+        <td class="center mono">{{ event.retry_count }}</td>
+        <td>{{ event.created_at|dt }}</td>
+        <td class="muted small">{{ event.last_error or '-' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+
+<div class="card note-card">
+  <h3>两种报表路径</h3>
+  <p><strong>实时聚合</strong>：对 <span class="mono">employee_view</span> 执行一次 <span class="mono">$match + $group</span> 管道，适合数据新鲜度优先的场景。</p>
+  <p><strong>物化结果</strong>：Worker 每批事件后刷新 <span class="mono">dept_stats</span>，页面直接读单集合，满足“报表秒开”。</p>
+</div>
+{% endblock %}

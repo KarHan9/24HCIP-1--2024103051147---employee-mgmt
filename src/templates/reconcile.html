@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}两库对账 · 员工信息管理系统{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h2>两库对账</h2>
+    <p class="muted">以 MySQL 权威库为基准，检查 MongoDB 派生库的缺档、薪资、状态与部门差异。只报告，不自动修复。</p>
+  </div>
+  <a class="btn primary" href="{{ url_for('reconcile_page', run=1) }}">运行对账</a>
+</div>
+
+{% if result %}
+  {% if result.counts.total_diff == 0 %}
+    <div class="alert success">
+      对账通过：MySQL {{ result.counts.mysql_rows }} 条，MongoDB {{ result.counts.mongo_rows }} 条，差异为 0。
+      生成时间 {{ result.generated_at|dt }}。
+    </div>
+  {% else %}
+    <div class="alert error">
+      发现 {{ result.counts.total_diff }} 项差异，请检查 Outbox 积压、失败事件或 Worker 状态。
+    </div>
+  {% endif %}
+
+  <div class="grid four">
+    <div class="card metric"><span>MySQL 行数</span><strong>{{ result.counts.mysql_rows }}</strong></div>
+    <div class="card metric"><span>MongoDB 行数</span><strong>{{ result.counts.mongo_rows }}</strong></div>
+    <div class="card metric"><span>缺档</span><strong>{{ result.counts.missing_in_mongo + result.counts.missing_in_mysql }}</strong></div>
+    <div class="card metric"><span>薪资 / 状态 / 部门差异</span><strong>{{ result.counts.salary_diff }} / {{ result.counts.status_diff }} / {{ result.counts.dept_diff }}</strong></div>
+  </div>
+
+  {% if result.counts.missing_in_mongo %}
+  <section class="card">
+    <h3>MongoDB 缺档（MySQL 有、派生库无）</h3>
+    <p class="mono small">{{ result.examples.missing_in_mongo|join(', ') }}{% if result.counts.missing_in_mongo > result.examples.missing_in_mongo|length %} ...{% endif %}</p>
+  </section>
+  {% endif %}
+
+  {% if result.counts.missing_in_mysql %}
+  <section class="card">
+    <h3>MySQL 缺档（派生库有、权威库无）</h3>
+    <p class="mono small">{{ result.examples.missing_in_mysql|join(', ') }}{% if result.counts.missing_in_mysql > result.examples.missing_in_mysql|length %} ...{% endif %}</p>
+  </section>
+  {% endif %}
+
+  {% if result.counts.salary_diff %}
+  <section class="card">
+    <h3>薪资差异</h3>
+    <table>
+      <thead><tr><th>工号</th><th class="right">MySQL</th><th class="right">MongoDB</th></tr></thead>
+      <tbody>
+        {% for item in result.examples.salary_diff %}
+        <tr>
+          <td class="mono">{{ item.emp_no }}</td>
+          <td class="right mono">￥{{ item.mysql|money }}</td>
+          <td class="right mono">￥{{ item.mongodb|money }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+  {% endif %}
+
+  {% if result.counts.status_diff %}
+  <section class="card">
+    <h3>状态差异</h3>
+    <table>
+      <thead><tr><th>工号</th><th>MySQL 状态</th><th>MongoDB 状态</th><th>MongoDB deleted</th></tr></thead>
+      <tbody>
+        {% for item in result.examples.status_diff %}
+        <tr>
+          <td class="mono">{{ item.emp_no }}</td>
+          <td>{{ item.mysql_status|status_label }}</td>
+          <td>{{ item.mongodb_status|status_label }}</td>
+          <td>{{ item.mongodb_deleted }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+  {% endif %}
+
+  {% if result.counts.dept_diff %}
+  <section class="card">
+    <h3>部门差异</h3>
+    <table>
+      <thead><tr><th>工号</th><th>MySQL 部门</th><th>MongoDB dept_id</th></tr></thead>
+      <tbody>
+        {% for item in result.examples.dept_diff %}
+        <tr>
+          <td class="mono">{{ item.emp_no }}</td>
+          <td>{{ item.mysql_dept }}</td>
+          <td class="mono">{{ item.mongodb_dept_id }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+  {% endif %}
+{% else %}
+  <div class="card empty-state">
+    <h3>尚未运行对账</h3>
+    <p class="muted">点击右上角“运行对账”，将扫描 MySQL 与 MongoDB 并输出差异清单。对账过程不修复数据。</p>
+    <p class="muted small">也可在终端执行：<span class="mono">.venv\Scripts\python.exe -m src.scripts.reconcile</span>，差异非 0 时退出码为 1，便于流水线校验。</p>
+  </div>
+{% endif %}
+{% endblock %}

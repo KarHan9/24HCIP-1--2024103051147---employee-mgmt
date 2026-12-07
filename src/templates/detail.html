@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% block title %}{{ employee.name }} · 员工详情{% endblock %}
+{% block content %}
+{% set profile = employee.profile or {} %}
+<div class="page-head">
+  <div>
+    <h2>{{ employee.name }} <span class="mono muted">{{ employee.emp_no }}</span></h2>
+    <p class="muted">
+      {% if employee.deleted %}
+        <span class="badge gray">已删除 / 离职</span>
+      {% elif employee.status == 'active' %}
+        <span class="badge green">在职</span>
+      {% else %}
+        <span class="badge gray">离职</span>
+      {% endif %}
+      <span class="badge {{ 'blue' if source == 'mongodb' else 'amber' }}">
+        {{ 'MongoDB 派生库' if source == 'mongodb' else 'MySQL 回源' }}
+      </span>
+      <span class="mono">v{{ employee.version }}</span>
+    </p>
+  </div>
+  <div class="actions">
+    <a class="btn" href="{{ url_for('employee_edit', emp_no=employee.emp_no) }}">编辑</a>
+    {% if employee.deleted %}
+      <form method="post" action="{{ url_for('employee_restore', emp_no=employee.emp_no) }}">
+        <input type="hidden" name="version" value="{{ employee.version }}">
+        <button class="btn primary" type="submit">恢复在职</button>
+      </form>
+    {% else %}
+      <form method="post" action="{{ url_for('employee_delete', emp_no=employee.emp_no) }}"
+            onsubmit="return confirm('确认将员工标记为离职？数据会保留，可恢复。')">
+        <input type="hidden" name="version" value="{{ employee.version }}">
+        <button class="btn danger" type="submit">标记离职</button>
+      </form>
+    {% endif %}
+    <a class="btn ghost" href="{{ url_for('employees_list') }}">返回列表</a>
+  </div>
+</div>
+
+{% if source == 'mysql-fallback' %}
+  <div class="alert warning">MongoDB 中未命中该员工，详情已回源 MySQL 主档；弹性档案与审计日志可能尚未投影。</div>
+{% endif %}
+
+<div class="grid two">
+  <section class="card">
+    <h3>员工主档</h3>
+    <dl class="info-grid">
+      <div><dt>工号</dt><dd class="mono">{{ employee.emp_no }}</dd></div>
+      <div><dt>姓名</dt><dd>{{ employee.name }}</dd></div>
+      <div><dt>部门</dt><dd>{{ employee.dept_name }}</dd></div>
+      <div><dt>薪资</dt><dd class="mono">￥{{ employee.salary|money }}</dd></div>
+      <div><dt>入职时间</dt><dd>{{ employee.hire_date }}</dd></div>
+      <div><dt>在职状态</dt><dd>{{ employee.status|status_label }}</dd></div>
+      <div><dt>版本号</dt><dd class="mono">{{ employee.version }}</dd></div>
+      <div><dt>更新时间</dt><dd>{{ employee.updated_at|dt }}</dd></div>
+    </dl>
+  </section>
+
+  <section class="card">
+    <h3>弹性档案</h3>
+    <h4>技能</h4>
+    {% if profile.skills %}
+      <div class="chips">
+        {% for skill in profile.skills %}
+          <span class="chip">{{ skill.name }}{% if skill.level %}<em>{{ skill.level }}</em>{% endif %}</span>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="muted">暂无技能记录</p>
+    {% endif %}
+
+    <h4>项目经历</h4>
+    {% if profile.projects %}
+      <ul class="timeline">
+        {% for project in profile.projects %}
+          <li>
+            <strong>{{ project.name }}</strong>
+            {% if project.role %}<span class="badge blue">{{ project.role }}</span>{% endif %}
+            {% if project.description %}<p class="muted">{{ project.description }}</p>{% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted">暂无项目记录</p>
+    {% endif %}
+
+    <h4>证书</h4>
+    {% if profile.certificates %}
+      <ul class="plain-list">
+        {% for cert in profile.certificates %}
+          <li>
+            <strong>{{ cert.name }}</strong>
+            {% if cert.issuer %}<span class="muted"> · {{ cert.issuer }}</span>{% endif %}
+            {% if cert.issued_date %}<span class="muted"> · {{ cert.issued_date }}</span>{% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted">暂无证书记录</p>
+    {% endif %}
+  </section>
+</div>
+
+<section class="card">
+  <h3>薪资流水 <span class="muted small">（来自 MySQL 权威库）</span></h3>
+  <table>
+    <thead>
+      <tr><th>变更时间</th><th class="right">变更前</th><th class="right">变更后</th><th>操作人</th></tr>
+    </thead>
+    <tbody>
+      {% for item in salary_history %}
+      <tr>
+        <td>{{ item.changed_at|dt }}</td>
+        <td class="right mono">￥{{ item.old_salary|money }}</td>
+        <td class="right mono">￥{{ item.new_salary|money }}</td>
+        <td>{{ item.operator }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="4" class="empty">暂无薪资流水</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section class="card">
+  <h3>最近审计日志 <span class="muted small">（来自 MongoDB，TTL 90 天）</span></h3>
+  <table>
+    <thead>
+      <tr><th>时间</th><th>动作</th><th class="center">版本</th><th>操作人</th><th>变更摘要</th></tr>
+    </thead>
+    <tbody>
+      {% for log in audit_logs %}
+      <tr>
+        <td>{{ log.ts|dt }}</td>
+        <td><span class="badge blue">{{ log.action|action_label }}</span></td>
+        <td class="center mono">{{ log.version }}</td>
+        <td>{{ log.operator }}</td>
+        <td class="muted small">
+          {% if log.before and log.after and log.before.salary is defined and log.after.salary is defined %}
+            薪资 {{ log.before.salary|money }} → {{ log.after.salary|money }}
+            {% if log.before.dept_name != log.after.dept_name %}
+              ；部门 {{ log.before.dept_name }} → {{ log.after.dept_name }}
+            {% endif %}
+          {% elif log.after and log.after.dept_name %}
+            {{ log.after.dept_name }}
+          {% else %}
+            -
+          {% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" class="empty">暂无审计日志（Worker 尚未投影或日志已过期）</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

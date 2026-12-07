@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}审计日志 · 员工信息管理系统{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h2>操作审计日志</h2>
+    <p class="muted">MongoDB <span class="mono">audit_log</span> 集合，按时间倒序；时间字段建 TTL 索引，保留 90 天。</p>
+  </div>
+  <form class="inline-form" method="get" action="{{ url_for('audit_page') }}">
+    <input name="emp_no" value="{{ emp_no }}" placeholder="按工号筛选，如 EMP100001">
+    <button class="btn primary" type="submit">查询</button>
+    {% if emp_no %}<a class="btn ghost" href="{{ url_for('audit_page') }}">清除</a>{% endif %}
+  </form>
+</div>
+
+<div class="card table-card">
+  <table>
+    <thead>
+      <tr>
+        <th>时间</th>
+        <th>动作</th>
+        <th>工号</th>
+        <th class="center">版本</th>
+        <th>操作人</th>
+        <th>变更摘要</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for log in logs %}
+      <tr>
+        <td class="nowrap">{{ log.ts|dt }}</td>
+        <td><span class="badge blue">{{ log.action|action_label }}</span></td>
+        <td class="mono"><a class="link" href="{{ url_for('employee_detail', emp_no=log.emp_no) }}">{{ log.emp_no }}</a></td>
+        <td class="center mono">{{ log.version }}</td>
+        <td>{{ log.operator }}</td>
+        <td class="muted small">
+          {% if log.before and log.after and log.before.salary is defined and log.after.salary is defined %}
+            薪资 {{ log.before.salary|money }} → {{ log.after.salary|money }}
+            {% if log.before.dept_name != log.after.dept_name %}
+              ；部门 {{ log.before.dept_name }} → {{ log.after.dept_name }}
+            {% endif %}
+          {% elif log.after and log.after.dept_name %}
+            {{ log.after.dept_name }} · {{ log.after.status|status_label }}
+          {% else %}
+            -
+          {% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6" class="empty">暂无审计日志</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
