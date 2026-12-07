@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+
+# 本地配置与敏感信息
+.env
+*.local
+*.log
+logs/
+
+# 数据库导出与临时数据
+dump/
+*.sql.gz
+*.bson
+*.json.gz
+data/
+
+# IDE / 系统
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
