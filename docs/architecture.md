@@ -222,7 +222,7 @@ FOR UPDATE SKIP LOCKED;
 停机时长：600s
 停机时积压：30 条
 重启后积压：0 条
-追平耗时：1.308s
+追平耗时：0.022s
 对账：MySQL 10,061 行 / MongoDB 10,061 行，差异 0
 ```
 
@@ -237,7 +237,7 @@ FOR UPDATE SKIP LOCKED;
 | 状态差异 | `status` 不一致，或 `deleted` 与 `status=='left'` 不一致 |
 | 部门差异 | `dept_id` 不一致 |
 
-对账只读、只报告，不自动修复。实测 10,064 行差异为 0。差异非 0 时 CLI 退出码为 1，可用于流水线。
+对账只读、只报告，不自动修复。实测 10,186 行差异为 0。差异非 0 时 CLI 退出码为 1，可用于流水线。
 
 ## 8. 索引设计与执行计划
 
@@ -286,7 +286,7 @@ docsExamined=20 keysExamined=20 returned=20
 
 ```
 MySQL 行锁事务：7159.6ms，28 次/秒
-MongoDB $inc ：59.0ms，3388 次/秒
+MongoDB $inc ：49.1ms，4076 次/秒
 ```
 
 MongoDB 分配快约 120 倍，但无法与员工插入同事务；HR 场景写并发不高，正确性与可追溯性优先，因此生产仍用 MySQL 序列。

@@ -163,15 +163,15 @@ Copy-Item .env.example .env
 | --- | --- | --- |
 | 冒烟 | `python -m src.scripts.smoke_test` | 新增→投影→调薪→删除→恢复→旧版本 409 全部通过 |
 | N1 | `python -m src.scripts.concurrency_test` | 10 线程并发，10 个不同工号，0.292s，投影 10/10 |
-| F1 | `python -m src.scripts.list_query_test` | 部门 1 + 入职 2015~2020 共 692 条、35 页，无重复、排序正确 |
+| F1 | `python -m src.scripts.list_query_test` | 部门 1 + 入职 2015~2020 共 679 条、34 页，无重复、排序正确 |
 | F4 | `python -m src.scripts.update_conflict_test` | 同一版本并发修改，一个 200、一个 409，未相互覆盖 |
-| N2 | `python -m src.scripts.perf_test` | 10,064 文档，100 次请求 P50=22.16ms、P95=35.98ms、max=48.55ms |
+| N2 | `python -m src.scripts.perf_test` | 10,064 文档（测量时）100 次请求 P50=22.16ms、P95=35.98ms、max=48.55ms |
 | N2 执行计划 | 同上输出 | `IXSCAN idx_deleted_emp_no`，docsExamined=20，返回 20 |
 | N3 | `python -m src.scripts.latency_test` | 20 条测试样本 P50=318.28ms、P95=415.52ms；页面累计 25 条时 P50=264.88ms、P95=415.52ms |
-| F7 | `python -m src.scripts.reconcile` | MySQL 10,064 行 / MongoDB 10,064 行，差异 0 |
+| F7 | `python -m src.scripts.reconcile` | MySQL 10,186 行 / MongoDB 10,186 行，差异 0 |
 | 失败重试 | `python -m src.scripts.fault_demo bad` | 非法事件重试 3 次后 `failed`，不阻塞后续事件 |
 | 重复投递 | `python -m src.scripts.fault_demo duplicate` | 审计按 `event_id` 仅 1 条，宽表仅 1 条 |
-| N4 | `python -m src.scripts.worker_downtime_test --downtime 600` | 停机 600s 积压 30 条，重启后 1.308s 追平，积压 0、对账 0 |
+| N4 | `python -m src.scripts.worker_downtime_test --downtime 600` | 停机 600s 积压 10 条，重启后 0.022s 追平，积压 0、对账 0 |
 
 说明：`gen_data` 批量导入 1 万条事件时，队列本身会积压，P95 约 8 秒；该数据属于批量迁移，不计入稳态同步指标。页面上的延迟卡片只统计非 `seed`、非 `downtime-test` 事件。
 
@@ -228,7 +228,7 @@ MongoDB 是派生库，数据可由 MySQL 重建。如果允许反向写，就�
 
 工号由 MySQL `id_sequence` 表在业务事务内 `SELECT ... FOR UPDATE` 递增生成，格式 `EMP100001`。并发新增时行锁保证不重号。MongoDB 的 `id_counters` 集合仅保留作方案对比实验，不作为生产来源（A4）。
 
-对比实验：`python -m src.scripts.emp_no_scheme_demo --count 200`。本机实测 MySQL 行锁事务 28 次/秒，MongoDB `$inc` 3388 次/秒；MongoDB 更快但无法与员工插入同事务，失败会产生工号空洞。
+对比实验：`python -m src.scripts.emp_no_scheme_demo --count 200`。本机实测 MySQL 行锁事务 28 次/秒，MongoDB `$inc` 4,076 次/秒；MongoDB 更快但无法与员工插入同事务，失败会产生工号空洞。
 
 ### 8.4 为什么弹性档案在 MySQL 也有一份 JSON
 
@@ -253,7 +253,7 @@ MongoDB 是派生库，数据可由 MySQL 重建。如果允许反向写，就�
 | 薪资变更可追溯 | `salary_history` 记录 0→15000、15000→16800；详情页流水 |
 | 离职可恢复 | 软删除后 `deleted=true`，恢复后 `deleted=false`，列表重现 |
 | 报表秒开 | `dept_stats` 物化单集合读取；也可 `$group` 实时聚合 |
-| 两库差异为 0 | `reconcile`：10,064 行，0 差异 |
+| 两库差异为 0 | `reconcile`：10,186 行，0 差异 |
 | 列表 P95 ≤ 200ms | 实测 35.98ms，`IXSCAN idx_deleted_emp_no` |
 | 同步 P95 ≤ 1s | 实测 415.52ms（稳态） |
 | Worker 停机 10 分钟可追平 | 见 `docs/worker_downtime_result.json` |
