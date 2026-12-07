@@ -1,6 +1,6 @@
 # 员工信息管理系统（MongoDB 派生读库 + MySQL 权威库）
 
-[![verify](https://github.com/KarHan9/24HCIP-1--2024103051147---employee-mgmt/actions/workflows/verify.yml/badge.svg)](https://github.com/KarHan9/24HCIP-1--2024103051147---employee-mgmt/actions/workflows/verify.yml)
+[![verify](https://github.com/KarHan9/24HCIP-1-2024103051147-HuangYihan-employee-mgmt/actions/workflows/verify.yml/badge.svg)](https://github.com/KarHan9/24HCIP-1-2024103051147-HuangYihan-employee-mgmt/actions/workflows/verify.yml)
 
 > 计算机与人工智能学院 · 数据科学与大数据技术 · 《酒店卡口基于 NoSQL 数据库检索技术项目实践》
 > 项目二：用 MongoDB 开发员工信息管理系统
@@ -263,10 +263,10 @@ MongoDB 是派生库，数据可由 MySQL 重建。如果允许反向写，就�
 
 - 项目已按指导书目录要求组织，可直接用 Trae 打开根目录。
 - 建议在 Trae 源代码管理面板完成 **不少于 6 次** 有意义的提交，提交信息使用 `feat:` / `fix:` / `docs:` / `refactor:` 前缀。
-- 仓库命名：`班级-学号-姓名-employee-mgmt`（示例：`24大数据1班-2024xxxxxx-张三-employee-mgmt`）。
+- 仓库命名：`24HCIP-1-2024103051147-HuangYihan-employee-mgmt`。GitHub 仓库名只支持 ASCII 字符，因此姓名用拼音 `HuangYihan`、班级写作 `24HCIP-1`；完整中文班级与姓名见本书顶部。
 - 需要留存的过程证据：Trae 编辑与终端运行截图、源代码管理提交截图、GitHub 仓库页截图、AI 对话记录。
 - 已完成 6 次有意义的业务提交，并通过后续 `docs:` 提交归档证据与文档；提交作者为 `Kar晗 <991841972@qq.com>`。
-- 远程仓库已配置并完成推送：`https://github.com/KarHan9/24HCIP-1--2024103051147---employee-mgmt`；当前本地与远程 `main` 同步，工作区干净。
+- 远程仓库已配置并完成推送：`https://github.com/KarHan9/24HCIP-1-2024103051147-HuangYihan-employee-mgmt`；当前本地与远程 `main` 同步，工作区干净。
 - 禁止提交 `.env`、真实口令、`venv`、日志与数据库导出文件，`.gitignore` 已覆盖。
 
 ## 11. 提交材料

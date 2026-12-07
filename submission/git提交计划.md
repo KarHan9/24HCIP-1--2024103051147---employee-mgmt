@@ -77,10 +77,10 @@ git commit -m "docs: 补充 Git 提交历史截图与执行记录"
 
 ### 7.2 推送到 GitHub（已完成）
 
-实际远程仓库：`https://github.com/KarHan9/24HCIP-1--2024103051147---employee-mgmt`。由于仓库名只允许 ASCII 字符，中文班级与姓名写在 README 中。
+实际远程仓库：`https://github.com/KarHan9/24HCIP-1-2024103051147-HuangYihan-employee-mgmt`。由于仓库名只允许 ASCII 字符，中文班级与姓名写在 README 中。
 
 ```powershell
-git remote set-url origin https://github.com/KarHan9/24HCIP-1--2024103051147---employee-mgmt.git
+git remote set-url origin https://github.com/KarHan9/24HCIP-1-2024103051147-HuangYihan-employee-mgmt.git
 git push -u origin main
 ```
 
