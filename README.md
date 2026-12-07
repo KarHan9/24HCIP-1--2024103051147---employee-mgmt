@@ -273,11 +273,11 @@ MongoDB 是派生库，数据可由 MySQL 重建。如果允许反向写，就�
 
 `submission/` 目录已生成提交所需的截图与文档：
 
-- `submission/提交截图说明.md`：22 张截图的清单、验收点对应关系，以及 Trae 面板 / AI 对话 / GitHub 首页 / 数据库对象 / Actions 校验 / 排错记录截图的说明。
+- `submission/提交截图说明.md`：24 张截图的清单、验收点对应关系，以及 Trae 面板 / AI 对话 / GitHub 首页 / 数据库对象 / Actions 校验 / 排错记录截图的说明。
 - `submission/实训报告-测试与截图.md`：实训报告正文，含六部分内容、验收结果与截图。
 - `submission/AI使用记录.md`：AI 对话与人工确认的文字记录。
 - `submission/git提交计划.md`：6 次有意义提交的分组与命令。
-- `submission/screenshots/`：共 22 张，包括 8 张系统页面截图、4 张终端运行记录图、Git 提交历史图、Trae 源代码管理面板图、GitHub 仓库首页图、MySQL/MongoDB 数据库对象截图各 1 张、3 张 Trae AI 对话截图、1 张 GitHub Actions 校验截图和 1 张排错记录截图。
+- `submission/screenshots/`：共 24 张，包括 8 张系统页面截图、4 张终端运行记录图、Git 提交历史图、Trae 源代码管理面板图、GitHub 仓库首页图、MySQL/MongoDB 数据库对象截图各 1 张、3 张 Trae AI 对话截图、1 张 GitHub Actions 校验截图、1 张排错记录截图和 2 张 Trae 面板排错对话截图。
 
 ## 12. 常见问题
 
