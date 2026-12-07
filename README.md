@@ -273,7 +273,7 @@ MongoDB 是派生库，数据可由 MySQL 重建。如果允许反向写，就�
 
 `submission/` 目录已生成提交所需的截图与文档：
 
-- `submission/提交截图说明.md`：24 张截图的清单、验收点对应关系，以及 Trae 面板 / AI 对话 / GitHub 首页 / 数据库对象 / Actions 校验 / 排错记录截图的说明。
+- `submission/提交截图说明.md`：25 张截图的清单、验收点对应关系，以及 Trae 面板 / AI 对话 / GitHub 首页 / 数据库对象 / Actions 校验 / 排错记录截图的说明。
 - `submission/实训报告-测试与截图.md`：实训报告正文，含六部分内容、验收结果与截图。
 - `submission/AI使用记录.md`：AI 对话与人工确认的文字记录。
 - `submission/git提交计划.md`：6 次有意义提交的分组与命令。
