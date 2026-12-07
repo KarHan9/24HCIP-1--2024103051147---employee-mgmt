@@ -20,6 +20,7 @@ dump/
 *.bson
 *.json.gz
 data/
+*.zip
 
 # IDE / 系统
 .idea/
