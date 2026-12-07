@@ -1,0 +1,65 @@
+name: verify
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Byte-compile sources
+        run: python -m compileall -q src run.py run_worker.py sql
+
+      - name: Import app and check routes (no DB, no worker)
+        env:
+          ENABLE_INLINE_WORKER: "false"
+        run: |
+          python - <<'PY'
+          from src.app import create_app
+
+          app = create_app(start_worker=False)
+          rules = {str(rule) for rule in app.url_map.iter_rules()}
+          expected = {
+              "/",
+              "/employees",
+              "/employees/new",
+              "/employees/<emp_no>",
+              "/reports/departments",
+              "/reconcile",
+              "/audit",
+              "/api/health",
+              "/api/employees",
+              "/api/reconcile",
+          }
+          missing = expected - rules
+          assert not missing, f"missing routes: {sorted(missing)}"
+          print(f"routes ok: {len(rules)} rules")
+          PY
+
+      - name: Delivery checks
+        run: |
+          test ! -f .env
+          test ! -d .venv
+          test -f README.md
+          test -f requirements.txt
+          test -f .env.example
+          test -f submission/screenshots/15_github_repo.png
+          test -f submission/screenshots/17_mysql_tables.png
+          test -f submission/screenshots/18_mongo_collections.png
+          echo "delivery files ok"
