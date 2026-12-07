@@ -1,7 +1,7 @@
 # AI 使用记录（文字版）
 
 > 用途：配合 Trae AI 对话面板截图，说明“需求 → 方案 → 代码 → 测试 → 文档”的过程。
-> 实际提交时，请再截取 Trae 对话面板 2–3 张，保存为 `16_trae_ai_chat.png`。
+> 对应截图已归档为 `submission/screenshots/16_trae_ai_chat_1.png`～`16_trae_ai_chat_3.png`。
 
 ## 1. 使用的工具与环境
 

@@ -1,5 +1,7 @@
 # 员工信息管理系统（MongoDB 派生读库 + MySQL 权威库）
 
+[![verify](https://github.com/KarHan9/24HCIP-1--2024103051147---employee-mgmt/actions/workflows/verify.yml/badge.svg)](https://github.com/KarHan9/24HCIP-1--2024103051147---employee-mgmt/actions/workflows/verify.yml)
+
 > 计算机与人工智能学院 · 数据科学与大数据技术 · 《酒店卡口基于 NoSQL 数据库检索技术项目实践》
 > 项目二：用 MongoDB 开发员工信息管理系统
 >
@@ -271,11 +273,11 @@ MongoDB 是派生库，数据可由 MySQL 重建。如果允许反向写，就�
 
 `submission/` 目录已生成提交所需的截图与文档：
 
-- `submission/提交截图说明.md`：17 张截图的清单、验收点对应关系，以及 Trae 面板 / GitHub 首页 / 数据库对象 / AI 对话截图的说明。
+- `submission/提交截图说明.md`：21 张截图的清单、验收点对应关系，以及 Trae 面板 / AI 对话 / GitHub 首页 / 数据库对象 / Actions 校验截图的说明。
 - `submission/实训报告-测试与截图.md`：实训报告正文，含六部分内容、验收结果与截图。
 - `submission/AI使用记录.md`：AI 对话与人工确认的文字记录。
 - `submission/git提交计划.md`：6 次有意义提交的分组与命令。
-- `submission/screenshots/`：共 17 张，包括 8 张系统页面截图、4 张终端运行记录图、Git 提交历史图、Trae 源代码管理面板图、GitHub 仓库首页图，以及 MySQL/MongoDB 数据库对象截图各 1 张。
+- `submission/screenshots/`：共 21 张，包括 8 张系统页面截图、4 张终端运行记录图、Git 提交历史图、Trae 源代码管理面板图、GitHub 仓库首页图、MySQL/MongoDB 数据库对象截图各 1 张、3 张 Trae AI 对话截图和 1 张 GitHub Actions 校验截图。
 
 ## 12. 常见问题
 
